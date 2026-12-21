@@ -1,6 +1,6 @@
 # TJTO-estudos
 
-Plataforma pessoal de gestão de estudos para o concurso do **TJTO** (Técnico e Analista Judiciário), com uma área separada para a **gestão do escritório**. A especificação completa está em [`prompt-unificado-plataforma.md`](prompt-unificado-plataforma.md).
+Plataforma pessoal de gestão de estudos para o concurso do **TJTO** (Técnico e Analista Judiciário), também utilizável para outras provas, concursos e para a faculdade de Direito. A especificação completa está em [`prompt-unificado-plataforma.md`](prompt-unificado-plataforma.md).
 
 ## Situação
 
@@ -10,8 +10,7 @@ Plataforma pessoal de gestão de estudos para o concurso do **TJTO** (Técnico e
 | 2 | Dashboard, cronograma, disciplinas, cronômetro, calendário | Próxima |
 | 3 | Questões, caderno de erros, revisões, metas, simulados, relatórios | — |
 | 4 | TJTO: trilhas, núcleo comum, legislação, jurisprudência, editais, radar, discursivas | — |
-| 5 | Escritório: clientes, atendimentos, serviços, salário-maternidade, financeiro | — |
-| 6 | Diagnóstico inteligente, exportações, ajustes visuais, testes finais | — |
+| 5 | Diagnóstico inteligente, exportações, ajustes visuais, testes finais | — |
 
 Módulos das próximas etapas já aparecem no menu e informam em qual etapa ficam prontos. Não há botões sem função.
 
@@ -40,14 +39,14 @@ Abra <http://localhost:3000>. No primeiro acesso, crie sua conta (nome, e-mail e
 
 ## O que já vem configurado
 
-Só a estrutura que você definiu. Nenhum resultado, hora, questão ou valor financeiro é inventado.
+Só a estrutura que você definiu. Nenhum resultado, hora ou questão é inventado.
 
 - Perfil: 4 h/dia, 6 dias, 24 h/semana, meta mensal de 96 h, descanso no domingo, fase pré-edital.
 - Concurso principal "TJTO — próximo concurso" (banca **não confirmada**, Técnico e Analista **provisórios**) e, separado, "TJTO 2022 — referência histórica" (Técnico — Apoio Judiciário e Administrativo).
 - 12 disciplinas e 45 assuntos de referência (editáveis, não são o programa do próximo edital).
 - Cronograma-base de 24 blocos de 60 min (segunda a sábado).
 - Metas: 4 h/dia, 24 h/semana, 96 h/mês, 300 questões/semana. Plano dos 3 primeiros meses.
-- 10 normas para a lei seca (exigência a confirmar no edital) e categorias de despesas do escritório.
+- 10 normas para a lei seca (exigência a confirmar no edital).
 
 ## Documentação
 

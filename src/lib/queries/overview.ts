@@ -31,7 +31,6 @@ export async function getOverview(db: DB) {
       concursos: await n(s.contests, isNull(s.contests.deletedAt)),
       sessoes: await n(s.studySessions, isNull(s.studySessions.deletedAt)),
       questoes: await n(s.questionLogs, isNull(s.questionLogs.deletedAt)),
-      categoriasDespesa: await n(s.expenseCategories, isNull(s.expenseCategories.deletedAt)),
     },
   };
 }

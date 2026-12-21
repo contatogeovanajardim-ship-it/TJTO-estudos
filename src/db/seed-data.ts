@@ -1,7 +1,7 @@
 /**
  * Configuração inicial, a partir do que foi definido no prompt do projeto.
- * Só estrutura e planejamento: nenhum resultado, hora estudada, questão ou valor
- * financeiro é criado aqui. Tudo é editável depois.
+ * Só estrutura e planejamento: nenhum resultado, hora estudada ou questão
+ * é criado aqui. Tudo é editável depois.
  *
  * Idempotente: só roda uma vez (marca "carga_inicial" em settings).
  */
@@ -128,37 +128,6 @@ const LAWS = [
   "Regimento Interno do TJTO",
   "Código de Ética do Poder Judiciário do Tocantins",
 ];
-
-const EXPENSE_CATEGORIES: Record<(typeof s.EXPENSE_GROUPS)[number], string[]> = {
-  marketing: [
-    "Tráfego pago",
-    "Anúncios",
-    "Impulsionamentos",
-    "Viagens de prospecção",
-    "Alimentação em viagens de trabalho",
-    "Hospedagem",
-    "Combustível",
-    "Parcerias e divulgações",
-    "Influenciadores",
-  ],
-  estrutura: [
-    "Aluguel",
-    "Internet",
-    "Energia",
-    "Materiais de escritório",
-    "Equipamentos",
-    "Softwares e ferramentas",
-    "Assinaturas",
-    "Serviços terceirizados",
-  ],
-  clientes: [
-    "Guias de contribuição previdenciária pagas pelo escritório",
-    "Deslocamentos",
-    "Emissão de documentos",
-    "Taxas",
-    "Outros custos operacionais",
-  ],
-};
 
 export async function seedInitial(db: DB): Promise<{ seeded: boolean }> {
   const [done] = await db.select().from(s.settings).where(eq(s.settings.key, "carga_inicial"));
@@ -338,18 +307,6 @@ export async function seedInitial(db: DB): Promise<{ seeded: boolean }> {
         disciplineId: discId[lawDisc[name] ?? "Legislação Institucional"],
         requiredByEdital: null,
       });
-    }
-
-    // Categorias de despesas do escritório
-    for (const [group, names] of Object.entries(EXPENSE_CATEGORIES)) {
-      for (const [i, name] of names.entries()) {
-        await tx.insert(s.expenseCategories).values({
-          id: newId(),
-          group: group as (typeof s.EXPENSE_GROUPS)[number],
-          name,
-          sortOrder: i,
-        });
-      }
     }
 
     await setting("carga_inicial", { version: SEED_VERSION, at: new Date().toISOString() });

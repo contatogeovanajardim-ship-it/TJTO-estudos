@@ -11,7 +11,7 @@ export function Sidebar({ systemName, userName, logout }: { systemName: string; 
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
-  const isActive = (href: string) => (href === "/" || href === "/escritorio" ? pathname === href : pathname.startsWith(href));
+  const isActive = (href: string) => (href === "/" ? pathname === href : pathname.startsWith(href));
 
   return (
     <>

@@ -6,7 +6,7 @@
 npm test
 ```
 
-Rodam em bancos temporários (não tocam nos seus dados). Cobrem: datas no padrão brasileiro e fuso de Brasília, valores em R$, CPF, percentuais, carga inicial (sem duplicar e sem resultados inventados), histórico de alterações e exclusão lógica, CPF duplicado, validação do perfil, backup completo (exportar → importar → idêntico) e assinatura da sessão de login.
+Rodam em bancos temporários (não tocam nos seus dados). Cobrem: datas no padrão brasileiro e fuso de Brasília, percentuais, carga inicial (sem duplicar e sem resultados inventados), histórico de alterações e exclusão lógica, validação do perfil, backup completo (exportar → importar → idêntico) e assinatura da sessão de login.
 
 ## Navegador (ponta a ponta)
 
@@ -22,8 +22,8 @@ node tests/e2e/navegador.cjs /tmp/e2e-saida 2
 
 Requer Playwright (`npm i -D playwright && npx playwright install chromium`).
 
-## Resultado da etapa 1 (21/12/2026)
+## Resultado da etapa 1 (21/12/2026, após retirar o módulo do escritório)
 
-- Vitest: **17 de 17** aprovados.
-- Navegador, fase 1: **26 de 26** — redireciona sem login; cria a conta; mantém o que foi digitado quando há erro; Início com 12 disciplinas, 45 assuntos e 24 blocos; banca "não confirmada"; sessões e questões em zero; 26 itens no menu, todos abrindo; 404 em página inexistente; perfil recalcula horas semanais, salva e persiste; validação em português; intervalos de revisão; modo escuro; histórico; backup baixado (33 tabelas, sem senha); arquivo inválido recusado; restauração; sair/entrar; senha errada recusada; sem erros de JavaScript.
+- Vitest: **13 de 13** aprovados.
+- Navegador, fase 1: **26 de 26** — redireciona sem login; cria a conta; mantém o que foi digitado quando há erro; Início com 12 disciplinas, 45 assuntos e 24 blocos; banca "não confirmada"; sessões e questões em zero; 17 itens no menu, todos abrindo; 404 em página inexistente; perfil recalcula horas semanais, salva e persiste; validação em português; intervalos de revisão; modo escuro; histórico; backup baixado (23 tabelas, sem senha); arquivo inválido recusado; restauração; sair/entrar; senha errada recusada; sem erros de JavaScript.
 - Navegador, fase 2 (após **reiniciar o servidor**): **6 de 6** — conta e perfil continuam salvos; no celular (iPhone 13) o menu abre pelo botão e a página não rola para os lados.

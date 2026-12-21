@@ -44,7 +44,7 @@ const check = (name, cond, extra = "") => { results.push(`${cond ? "PASS" : "FAI
 
     // todas as páginas do menu
     const links = await page.$$eval("aside nav a", (as) => as.map((a) => ({ href: a.getAttribute("href"), text: a.textContent.trim() })));
-    check("menu tem 26 itens (16 estudos + 9 escritório + configurações)", links.length === 26, String(links.length));
+    check("menu tem 17 itens (16 estudos + configurações)", links.length === 17, String(links.length));
     let bad = [];
     for (const l of links) {
       const r = await page.goto(BASE + l.href);
@@ -97,7 +97,7 @@ const check = (name, cond, extra = "") => { results.push(`${cond ? "PASS" : "FAI
     const [dl] = await Promise.all([page.waitForEvent("download"), page.click("text=Baixar backup completo")]);
     const file = `${OUT}/backup.json`; await dl.saveAs(file);
     const bk = JSON.parse(fs.readFileSync(file, "utf8"));
-    check("backup baixado com todas as tabelas", bk.format === "tjto-estudos-backup" && Object.keys(bk.tables).length === 33, `${Object.keys(bk.tables).length} tabelas`);
+    check("backup baixado com todas as tabelas", bk.format === "tjto-estudos-backup" && Object.keys(bk.tables).length === 23, `${Object.keys(bk.tables).length} tabelas`);
     check("backup não contém senha", !JSON.stringify(bk).includes("password"));
 
     // restaurar sem confirmação correta → bloqueado pelo navegador; com arquivo inválido → erro

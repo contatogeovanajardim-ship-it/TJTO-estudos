@@ -9,8 +9,7 @@ const STAGES = [
   { n: 2, title: "Gestão de estudos", items: "Dashboard, cronograma, disciplinas, cronômetro, calendário" },
   { n: 3, title: "Desempenho", items: "Questões, caderno de erros, revisões, metas, simulados, relatórios" },
   { n: 4, title: "TJTO", items: "Trilhas, núcleo comum, legislação, jurisprudência, editais, radar, discursivas" },
-  { n: 5, title: "Escritório", items: "Clientes, atendimentos, serviços, salário-maternidade, financeiro" },
-  { n: 6, title: "Aperfeiçoamento", items: "Diagnóstico inteligente, exportações, ajustes visuais, testes finais" },
+  { n: 5, title: "Aperfeiçoamento", items: "Diagnóstico inteligente, exportações, ajustes visuais, testes finais" },
 ];
 const CURRENT_STAGE = 1;
 

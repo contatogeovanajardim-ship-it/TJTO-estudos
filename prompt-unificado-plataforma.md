@@ -1,11 +1,7 @@
-PAPEL: Você é um engenheiro de software full stack e designer de produto, com experiência em sistemas de gestão, produtividade, preparação para concursos públicos e controle financeiro de escritórios de advocacia.
+PAPEL: Você é um engenheiro de software full stack e designer de produto, com experiência em sistemas de produtividade, gestão de desempenho e preparação para concursos públicos.
 
 CONTEXTO:
-Sou estudante/profissional de Direito. Preciso de UMA plataforma única, funcional e de uso diário, com duas áreas independentes e acessíveis pelo mesmo menu:
-
-ÁREA A — ESTUDOS (prioridade principal): central de preparação para o concurso do Tribunal de Justiça do Estado do Tocantins (TJTO), estudando simultaneamente para Técnico Judiciário e Analista Judiciário. Também deve servir para outras provas, concursos e para a faculdade de Direito.
-
-ÁREA B — ESCRITÓRIO: gestão do escritório que estou estruturando (clientes, atendimentos, serviços jurídicos, processos, honorários, despesas, fluxo de caixa e resultados).
+Sou estudante/profissional de Direito. Preciso de UMA plataforma de estudos, funcional e de uso diário: uma central de preparação para o concurso do Tribunal de Justiça do Estado do Tocantins (TJTO), estudando simultaneamente para Técnico Judiciário e Analista Judiciário. Ela também deve servir para outras provas, concursos e para a faculdade de Direito.
 
 Não quero planilha, agenda, protótipo visual ou apenas um planejamento. Quero uma aplicação real, com banco de dados persistente, módulos interligados, cálculos automáticos, gráficos e histórico.
 
@@ -21,7 +17,7 @@ Situação do concurso TJTO (considerar inicialmente, sujeita a confirmação of
 Perfil inicial de estudos (tudo editável em Configurações):
 - Disponibilidade: 4 h/dia, 6 dias/semana = 24 h semanais; meta mensal inicial de 96 h.
 - Descanso: domingo.
-- Português brasileiro; fuso de Brasília; datas DD/MM/AAAA; horários em 24 h; valores em R$.
+- Português brasileiro; fuso de Brasília; datas DD/MM/AAAA; horários em 24 h.
 
 TAREFA:
 Projete, desenvolva, conecte e teste a plataforma completa, seguindo as partes abaixo.
@@ -39,13 +35,9 @@ PARTE 0 — ARQUITETURA E DADOS (fazer primeiro)
    - Estrutura preparada para crescer e receber manutenção.
 2. Apresente o modelo do banco de dados (entidades e relacionamentos) antes dos módulos.
 3. Use identificadores únicos em todos os registros e regras que impeçam duplicidade.
-4. Edições não podem apagar o histórico: alterações de planejamento, reprogramações, reagendamentos e mudanças financeiras devem preservar a versão anterior.
+4. Edições não podem apagar o histórico: alterações de planejamento, reprogramações e reagendamentos devem preservar a versão anterior.
 5. Se forem necessários serviços externos (hospedagem, banco em nuvem, IA para correção de textos, extração de PDF, busca de notícias), explique quais são, por que e o que eu preciso configurar.
 6. Não afirme que existe sincronização em nuvem, acesso à internet ou integração que não tenha sido implementada.
-
-==================================================
-ÁREA A — ESTUDOS E PREPARAÇÃO TJTO
-==================================================
 
 PARTE 1 — DASHBOARD PRINCIPAL (página inicial)
 Cards com números grandes, títulos objetivos e indicadores de evolução, organizados em grupos:
@@ -187,77 +179,36 @@ PARTE 17 — DIAGNÓSTICO INTELIGENTE
 - Usar apenas dados reais e avisar quando não houver dados suficientes.
 
 ==================================================
-ÁREA B — GESTÃO DO ESCRITÓRIO
-==================================================
-
-PARTE 18 — DASHBOARD DO ESCRITÓRIO
-- Cards: faturamento do mês, honorários recebidos, honorários pendentes, despesas do mês, lucro líquido, clientes ativos, novos clientes, serviços em andamento, contratos fechados, ticket médio.
-- Gráficos: evolução mensal do faturamento, receitas x despesas, receitas por área, despesas por categoria, evolução do lucro.
-- Filtros: mês, trimestre e ano.
-
-PARTE 19 — CLIENTES E ATENDIMENTOS
-- Cliente: nome, CPF (validado), telefone, e-mail, nascimento, endereço, data do primeiro atendimento, origem (indicação, Instagram, tráfego pago, prospecção, outros), área, serviço, honorários, forma de pagamento, status (novo, em atendimento, contratado, em andamento, finalizado, inativo), observações.
-- Ficha individual com histórico de atendimentos, serviços, pagamentos, documentos e observações.
-- Atendimentos (inclusive não convertidos): cliente, data, tipo, assunto, área, responsável, origem, resumo, próxima providência, data de retorno, status (aguardando retorno, em negociação, contratado, não contratado, finalizado). Indicador de taxa de conversão.
-
-PARTE 20 — SERVIÇOS JURÍDICOS E PROCESSOS
-- Previdenciário: um único total nos indicadores financeiros, com detalhamento por modalidade (salário-maternidade, aposentadoria, auxílio por incapacidade temporária, BPC/LOAS, pensão por morte, outros).
-- Trabalhista reclamante: cliente, empresa reclamada, tipo de demanda, data de contratação, honorários, forma de pagamento, fase, status, observações.
-- Trabalhista empresarial: consultoria, contratos, aditivos, escalas, regimentos internos, análise de documentos, adequação trabalhista, assessoria mensal, outros; valor por serviço e mensalidade de assessoria.
-
-PARTE 21 — SALÁRIO-MATERNIDADE DE CONTRIBUIÇÃO ÚNICA
-- Dados: nome, CPF, telefone, nascimento, data prevista e efetiva do parto, meses de gestação (calculado), DUM quando informada, previsão de início do benefício.
-- Contribuição: emissão da guia, competência, valor, quem pagou (escritório ou cliente), data do pagamento, comprovante, status (pendente, paga, em conferência).
-- Serviço: contratação, honorários, recebido, pendente, status (em acompanhamento, aguardando parto, aguardando documentação, protocolo realizado, em análise, concedido, indeferido, finalizado), data do protocolo no INSS, nº do requerimento, data da decisão, observações.
-- Guia paga pelo escritório = despesa/investimento operacional; reembolso = entrada de recuperação, separada dos honorários.
-- Indicadores: casos ativos, gestantes em acompanhamento, partos previstos nos próximos meses, guias pagas pelo escritório, total investido em contribuições, honorários contratados, recebidos e pendentes, quanto cada cliente deve.
-
-PARTE 22 — FINANCEIRO, DESPESAS E FLUXO DE CAIXA
-- Receitas: cliente, serviço, área, descrição, valor contratado, valor recebido, data, forma de pagamento, parcelas, parcela atual, próximo vencimento, status (recebido, pendente, atrasado, parcialmente recebido). Separar por: previdenciário (total), trabalhista reclamante, trabalhista empresarial, consultorias e assessorias, outros. Mostrar contratado separado do efetivamente recebido.
-- Despesas: categoria, descrição, valor, data, forma de pagamento, responsável, cliente/serviço relacionado, comprovante, status (pago, pendente). Categorias:
-  Marketing e prospecção (tráfego pago, anúncios, impulsionamentos, viagens de prospecção, alimentação, hospedagem, combustível, parcerias, influenciadores);
-  Estrutura e operação (aluguel, internet, energia, materiais, equipamentos, softwares, assinaturas, terceirizados);
-  Custos com clientes (guias previdenciárias pagas pelo escritório, deslocamentos, documentos, taxas, outros).
-  Mostrar custo de captação, custo de operação e custo por cliente.
-- Fluxo de caixa: saldo inicial, entradas e saídas realizadas, saldo final, contas a pagar e a receber, previsão de recebimentos e despesas — separando claramente previsto de realizado.
-- Relatórios: faturamento por área, despesas por categoria, lucro mensal, novos clientes por mês, conversão, honorários médios por serviço, clientes que mais geram receita, CAC e retorno do marketing (quando houver dados), comparação entre meses, total investido no escritório.
-- Ao cadastrar um honorário no cliente/serviço, ele deve aparecer automaticamente no financeiro, sem lançamento duplicado.
-
-==================================================
-PARTE 23 — CONFIGURAÇÕES
+PARTE 18 — CONFIGURAÇÕES
 ==================================================
 Personalizar: nome do sistema, perfil de estudos, metas, disciplinas, categorias, intervalos de revisão, concursos, cargos, preferências de visualização, modo claro/escuro; exportar/importar todos os dados; remover dados de demonstração.
 
 FORMATO:
 - Visual moderno, minimalista e elegante (referências: Notion, Linear, Todoist), não infantil nem excessivamente colorido.
 - Fundo claro com modo escuro; cores sóbrias; tipografia limpa; cards com cantos arredondados; gráficos limpos; ícones discretos; espaçamento confortável; boa hierarquia visual; tabelas organizadas; busca e filtros em todas as listas; botões de adicionar, editar e excluir em todos os módulos.
-- Menu lateral com submenus:
-  ESTUDOS: 1. Dashboard · 2. TJTO · 3. Cronograma · 4. Caderno de erros · 5. Revisões · 6. Questões · 7. Disciplinas · 8. Legislação · 9. Jurisprudência · 10. Discursivas · 11. Simulados · 12. Concursos e editais · 13. Cronômetro · 14. Calendário · 15. Metas · 16. Relatórios
-  ESCRITÓRIO: Dashboard · Clientes · Atendimentos · Serviços e processos · Salário-maternidade · Receitas · Despesas · Fluxo de caixa · Relatórios
-  17. Configurações
-- O Dashboard de Estudos é a página inicial.
+- Menu lateral (com submenus quando necessário): 1. Dashboard · 2. TJTO · 3. Cronograma · 4. Caderno de erros · 5. Revisões · 6. Questões · 7. Disciplinas · 8. Legislação · 9. Jurisprudência · 10. Discursivas · 11. Simulados · 12. Concursos e editais · 13. Cronômetro · 14. Calendário · 15. Metas · 16. Relatórios · 17. Configurações
+- O Dashboard é a página inicial.
 
 ORDEM DE DESENVOLVIMENTO:
 1. Estrutura: arquitetura, banco de dados, autenticação, navegação, configurações iniciais.
 2. Gestão de estudos: dashboard, cronograma, disciplinas, cronômetro, calendário.
 3. Desempenho: questões, caderno de erros, revisões, metas, relatórios.
 4. TJTO: trilhas, núcleo comum, legislação, jurisprudência, editais, radar, simulados.
-5. Escritório: clientes, atendimentos, serviços, salário-maternidade, financeiro, despesas, fluxo de caixa, relatórios.
-6. Aperfeiçoamento: diagnóstico inteligente, exportações, melhorias visuais, testes finais.
+5. Aperfeiçoamento: diagnóstico inteligente, exportações, melhorias visuais, testes finais.
 Priorize funcionalidade e persistência; depois o design.
 
 REGRAS:
-1. Todos os módulos interligados. Exemplos: sessão do cronômetro → horas e relatórios; questão errada → caderno de erros; erro → revisão; assunto concluído → progresso do edital; revisão feita → histórico; simulado → desempenho; conteúdo do núcleo comum → duas trilhas; honorário cadastrado → financeiro.
-2. Nunca duplicar horas, questões, revisões, resultados ou lançamentos nos indicadores.
-3. Cálculos automáticos (percentuais, horas, metas, saldo, lucro).
-4. Planejado nunca conta como realizado; honorário contratado nunca conta como recebido; despesas nunca se misturam com receitas.
-5. Não inventar dados, resultados, notícias, teses ou valores. Dados de demonstração, se usados, devem ser identificados claramente e removíveis.
+1. Todos os módulos interligados. Exemplos: sessão do cronômetro → horas e relatórios; questão errada → caderno de erros; erro → revisão; assunto concluído → progresso do edital; revisão feita → histórico; simulado → desempenho; conteúdo do núcleo comum → duas trilhas.
+2. Nunca duplicar horas, questões, revisões ou resultados nos indicadores.
+3. Cálculos automáticos (percentuais, horas, metas).
+4. Planejado nunca conta como realizado.
+5. Não inventar dados, resultados, notícias ou teses. Dados de demonstração, se usados, devem ser identificados claramente e removíveis.
 6. Não presumir banca, conteúdo, cargos ou formato do próximo concurso; mudanças baseadas em edital só após minha confirmação.
 7. Nenhum botão sem funcionalidade.
-8. Interface 100% em português brasileiro, datas DD/MM/AAAA, horários 24 h, valores em R$.
+8. Interface 100% em português brasileiro, datas DD/MM/AAAA, horários 24 h.
 
 TESTES OBRIGATÓRIOS (antes de considerar concluído, corrigindo os erros encontrados):
-Cadastro de disciplinas e assuntos; criação e reprogramação do cronograma; cronômetro (incluindo recarregar a página no meio da sessão); cálculo de horas, acertos e metas; registro de erros; criação de revisões; atualização do dashboard; núcleo comum sem duplicidade; lançamentos financeiros (contratado x recebido, guia x reembolso); persistência após fechar e reabrir; exportação; importação; responsividade em diferentes telas.
+Cadastro de disciplinas e assuntos; criação e reprogramação do cronograma; cronômetro (incluindo recarregar a página no meio da sessão); cálculo de horas, acertos e metas; registro de erros; criação de revisões; atualização do dashboard; núcleo comum sem duplicidade; persistência após fechar e reabrir; exportação; importação; responsividade em diferentes telas.
 
 ENTREGA FINAL:
 Apresente um resumo com: (1) o que foi efetivamente implementado; (2) o que foi testado e o resultado; (3) o que ficou pendente ou limitado; (4) configurações e dependências que ainda dependem de mim; (5) como abrir e usar o sistema no dia a dia.

@@ -25,20 +25,6 @@ export const NAV: NavGroup[] = [
     ],
   },
   {
-    title: "Escritório",
-    items: [
-      { href: "/escritorio", label: "Dashboard", icon: "Briefcase", stage: 5, description: "Faturamento, recebimentos, despesas e lucro do escritório." },
-      { href: "/escritorio/clientes", label: "Clientes", icon: "Users", stage: 5, description: "Cadastro e ficha individual dos clientes." },
-      { href: "/escritorio/atendimentos", label: "Atendimentos", icon: "MessageSquare", stage: 5, description: "Atendimentos e taxa de conversão em contratos." },
-      { href: "/escritorio/servicos", label: "Serviços e processos", icon: "FolderKanban", stage: 5, description: "Previdenciário, trabalhista reclamante e empresarial." },
-      { href: "/escritorio/salario-maternidade", label: "Salário-maternidade", icon: "Baby", stage: 5, description: "Casos de contribuição única, guias e honorários." },
-      { href: "/escritorio/receitas", label: "Receitas", icon: "TrendingUp", stage: 5, description: "Honorários contratados e efetivamente recebidos." },
-      { href: "/escritorio/despesas", label: "Despesas", icon: "TrendingDown", stage: 5, description: "Custos de captação, operação e atendimento." },
-      { href: "/escritorio/fluxo-de-caixa", label: "Fluxo de caixa", icon: "Wallet", stage: 5, description: "Realizado x previsto, contas a pagar e a receber." },
-      { href: "/escritorio/relatorios", label: "Relatórios", icon: "PieChart", stage: 5, description: "Indicadores de crescimento do escritório." },
-    ],
-  },
-  {
     title: "Sistema",
     items: [
       { href: "/configuracoes", label: "Configurações", icon: "Settings", stage: 1, description: "Perfil de estudos, aparência, backup e histórico." },

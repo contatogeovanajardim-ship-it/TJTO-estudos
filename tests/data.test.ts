@@ -26,8 +26,8 @@ describe("configuração inicial", () => {
     expect(await countOf(db, s.scheduleTemplateBlocks)).toBe(24); // 6 dias × 4 blocos = 24 h
     expect(await countOf(db, s.laws)).toBe(10);
 
-    // nada de resultados ou dinheiro
-    for (const t of [s.studySessions, s.questionLogs, s.errorEntries, s.reviews, s.mockExams, s.clients, s.receipts, s.expenses]) {
+    // nada de resultados
+    for (const t of [s.studySessions, s.questionLogs, s.errorEntries, s.reviews, s.mockExams, s.essays]) {
       expect(await countOf(db, t)).toBe(0);
     }
 
@@ -75,12 +75,6 @@ describe("histórico de alterações", () => {
     await restoreRecord(db, s.disciplines, "disciplines", d.id);
     const [back] = await db.select().from(s.disciplines).where(eq(s.disciplines.id, d.id));
     expect(back.deletedAt).toBeNull();
-  });
-
-  it("impede CPF duplicado entre clientes ativos", async () => {
-    const db = await freshDb();
-    await createRecord(db, s.clients, "clients", { name: "Cliente A (teste)", cpf: "52998224725" });
-    await expect(createRecord(db, s.clients, "clients", { name: "Cliente B (teste)", cpf: "52998224725" })).rejects.toThrow();
   });
 
   it("alterar configuração guarda o valor anterior", async () => {

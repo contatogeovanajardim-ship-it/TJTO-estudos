@@ -6,7 +6,6 @@
  * - Datas de calendário: texto "AAAA-MM-DD" (fuso de Brasília). Exibição em DD/MM/AAAA.
  * - Horários: texto "HH:MM" (24 h).
  * - Instantes (criação, início de sessão etc.): inteiro em milissegundos (UTC).
- * - Dinheiro: inteiro em centavos de real.
  * - Exclusão: "deletedAt" (exclusão lógica). Nada é apagado de verdade; o histórico
  *   de alterações fica em audit_log.
  * - Sistema de um único dono (uma conta). Por isso as tabelas não têm user_id.
@@ -18,7 +17,6 @@ import {
   integer,
   real,
   index,
-  uniqueIndex,
   type AnySQLiteColumn,
 } from "drizzle-orm/sqlite-core";
 
@@ -62,7 +60,7 @@ export const auditLog = sqliteTable(
   (t) => [index("audit_entity_idx").on(t.entity, t.entityId)],
 );
 
-/** Anexos (comprovantes, PDFs de correção, imagens de questões, editais). */
+/** Anexos (PDFs de correção, imagens de questões, editais). */
 export const attachments = sqliteTable(
   "attachments",
   {
@@ -502,187 +500,6 @@ export const newsItems = sqliteTable("news_items", {
   ...meta(),
 });
 
-// ───────────────────────────── Escritório ─────────────────────────────
-
-export const CLIENT_STATUS = ["novo", "em_atendimento", "contratado", "em_andamento", "finalizado", "inativo"] as const;
-export const LEGAL_AREAS = [
-  "previdenciario",
-  "trabalhista_reclamante",
-  "trabalhista_empresarial",
-  "consultoria_assessoria",
-  "outros",
-] as const;
-
-export const clients = sqliteTable(
-  "clients",
-  {
-    id: id(),
-    name: text("name").notNull(),
-    cpf: text("cpf"), // apenas dígitos; único quando informado
-    phone: text("phone"),
-    email: text("email"),
-    birthDate: text("birth_date"),
-    address: text("address"),
-    firstContactOn: text("first_contact_on"),
-    origin: text("origin", { enum: ["indicacao", "instagram", "trafego_pago", "prospeccao", "outros"] }),
-    status: text("status", { enum: CLIENT_STATUS }).notNull().default("novo"),
-    notes: text("notes"),
-    ...meta(),
-  },
-  (t) => [uniqueIndex("clients_cpf_uq").on(t.cpf).where(sql`cpf is not null and deleted_at is null`)],
-);
-
-export const consultations = sqliteTable("consultations", {
-  id: id(),
-  clientId: text("client_id").references(() => clients.id),
-  prospectName: text("prospect_name"), // quando ainda não é cliente cadastrado
-  date: text("date").notNull(),
-  kind: text("kind"),
-  subject: text("subject"),
-  area: text("area", { enum: LEGAL_AREAS }),
-  responsible: text("responsible"),
-  origin: text("origin"),
-  summary: text("summary"),
-  nextStep: text("next_step"),
-  returnOn: text("return_on"),
-  status: text("status", {
-    enum: ["aguardando_retorno", "em_negociacao", "contratado", "nao_contratado", "finalizado"],
-  }).notNull(),
-  ...meta(),
-});
-
-/** Serviço jurídico contratado. Os honorários vivem em fee_installments/receipts. */
-export const services = sqliteTable("services", {
-  id: id(),
-  clientId: text("client_id").notNull().references(() => clients.id),
-  area: text("area", { enum: LEGAL_AREAS }).notNull(),
-  modality: text("modality"), // benefício previdenciário ou subcategoria empresarial
-  description: text("description"),
-  counterparty: text("counterparty"), // empresa reclamada
-  demandType: text("demand_type"),
-  contractedOn: text("contracted_on"),
-  feeTotalCents: integer("fee_total_cents").notNull().default(0),
-  monthlyFeeCents: integer("monthly_fee_cents"), // assessoria mensal
-  paymentMethod: text("payment_method"),
-  installments: integer("installments").notNull().default(1),
-  phase: text("phase"),
-  status: text("status").notNull().default("em_andamento"),
-  processNumber: text("process_number"),
-  consultationId: text("consultation_id").references(() => consultations.id),
-  notes: text("notes"),
-  ...meta(),
-});
-
-/** Parcelas a receber de um serviço (contratado ≠ recebido). */
-export const feeInstallments = sqliteTable("fee_installments", {
-  id: id(),
-  serviceId: text("service_id").notNull().references(() => services.id),
-  number: integer("number").notNull(),
-  dueDate: text("due_date"),
-  amountCents: integer("amount_cents").notNull(),
-  description: text("description"),
-  ...meta(),
-});
-
-/** Dinheiro que efetivamente entrou. kind separa honorário de reembolso de guia. */
-export const receipts = sqliteTable(
-  "receipts",
-  {
-    id: id(),
-    clientId: text("client_id").references(() => clients.id),
-    serviceId: text("service_id").references(() => services.id),
-    installmentId: text("installment_id").references(() => feeInstallments.id),
-    kind: text("kind", { enum: ["honorario", "reembolso_guia", "outra"] }).notNull().default("honorario"),
-    receivedOn: text("received_on").notNull(),
-    amountCents: integer("amount_cents").notNull(),
-    paymentMethod: text("payment_method"),
-    description: text("description"),
-    ...meta(),
-  },
-  (t) => [index("receipts_date_idx").on(t.receivedOn)],
-);
-
-export const EXPENSE_GROUPS = ["marketing", "estrutura", "clientes"] as const;
-
-export const expenseCategories = sqliteTable("expense_categories", {
-  id: id(),
-  group: text("group", { enum: EXPENSE_GROUPS }).notNull(),
-  name: text("name").notNull(),
-  sortOrder: integer("sort_order").notNull().default(0),
-  ...meta(),
-});
-
-export const expenses = sqliteTable(
-  "expenses",
-  {
-    id: id(),
-    categoryId: text("category_id").notNull().references(() => expenseCategories.id),
-    description: text("description").notNull(),
-    amountCents: integer("amount_cents").notNull(),
-    date: text("date").notNull(), // competência / vencimento
-    paidOn: text("paid_on"),
-    status: text("status", { enum: ["pago", "pendente"] }).notNull().default("pendente"),
-    paymentMethod: text("payment_method"),
-    payer: text("payer"),
-    clientId: text("client_id").references(() => clients.id),
-    serviceId: text("service_id").references(() => services.id),
-    maternityContributionId: text("maternity_contribution_id"),
-    ...meta(),
-  },
-  (t) => [index("expenses_date_idx").on(t.date)],
-);
-
-export const maternityCases = sqliteTable("maternity_cases", {
-  id: id(),
-  clientId: text("client_id").notNull().references(() => clients.id),
-  serviceId: text("service_id").references(() => services.id),
-  expectedBirth: text("expected_birth"),
-  actualBirth: text("actual_birth"),
-  lastPeriod: text("last_period"), // DUM
-  expectedBenefitStart: text("expected_benefit_start"),
-  status: text("status", {
-    enum: [
-      "em_acompanhamento",
-      "aguardando_parto",
-      "aguardando_documentacao",
-      "protocolo_realizado",
-      "em_analise",
-      "concedido",
-      "indeferido",
-      "finalizado",
-    ],
-  })
-    .notNull()
-    .default("em_acompanhamento"),
-  inssProtocolOn: text("inss_protocol_on"),
-  requestNumber: text("request_number"),
-  decisionOn: text("decision_on"),
-  notes: text("notes"),
-  ...meta(),
-});
-
-/** Guia de contribuição. Paga pelo escritório → gera despesa; reembolso → receipt kind=reembolso_guia. */
-export const maternityContributions = sqliteTable("maternity_contributions", {
-  id: id(),
-  caseId: text("case_id").notNull().references(() => maternityCases.id),
-  issuedOn: text("issued_on"),
-  competence: text("competence"), // "AAAA-MM"
-  amountCents: integer("amount_cents").notNull(),
-  paidBy: text("paid_by", { enum: ["escritorio", "cliente"] }),
-  paidOn: text("paid_on"),
-  status: text("status", { enum: ["pendente", "paga", "em_conferencia"] }).notNull().default("pendente"),
-  ...meta(),
-});
-
-/** Saldo inicial do caixa (um registro por data de abertura). */
-export const cashOpenings = sqliteTable("cash_openings", {
-  id: id(),
-  date: text("date").notNull(),
-  amountCents: integer("amount_cents").notNull(),
-  notes: text("notes"),
-  ...meta(),
-});
-
 /** Tabelas incluídas na exportação/importação completa (ordem respeita dependências). */
 export const exportableTables = {
   settings,
@@ -707,15 +524,5 @@ export const exportableTables = {
   caseLaw,
   essays,
   newsItems,
-  clients,
-  consultations,
-  services,
-  feeInstallments,
-  receipts,
-  expenseCategories,
-  maternityCases,
-  maternityContributions,
-  expenses,
-  cashOpenings,
   auditLog,
 } as const;

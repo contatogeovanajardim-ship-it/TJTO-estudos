@@ -22,13 +22,12 @@
   - Tempo estudado vem **só** de `study_sessions` (cronômetro ou lançamento manual). O "tempo realizado" de uma atividade é a soma das sessões ligadas a ela.
   - Questões resolvidas vêm **só** de `question_logs`. O caderno de erros (`error_entries`) detalha erros, mas não soma no total.
   - Assunto do **núcleo comum** existe uma única vez (`track = "ambos"`) e conta para Técnico e Analista.
-  - Dinheiro **contratado** (`services`, `fee_installments`) é separado do **recebido** (`receipts`). Reembolso de guia é `receipts.kind = "reembolso_guia"`, nunca honorário.
 - **Planejado ≠ realizado.** Atividades (`activities`) são planejamento. Metas só contam o que está em sessões, questões e revisões concluídas.
 - **Reprogramar não apaga.** A atividade ou revisão original fica marcada como "reprogramado"/"reagendada" e a nova aponta para ela (`rescheduled_from_id`).
-- **Formatos:** datas `AAAA-MM-DD` no banco e `DD/MM/AAAA` na tela; fuso de Brasília; horários em 24 h; dinheiro em **centavos** (inteiro), exibido em R$.
-- **IDs únicos** (UUID) em todos os registros. CPF de cliente ativo é único.
+- **Formatos:** datas `AAAA-MM-DD` no banco e `DD/MM/AAAA` na tela; fuso de Brasília; horários em 24 h.
+- **IDs únicos** (UUID) em todos os registros.
 
-## Modelo do banco (35 tabelas)
+## Modelo do banco (25 tabelas)
 
 ```
 NÚCLEO
@@ -54,13 +53,6 @@ DESEMPENHO
 TJTO / JURÍDICO
   laws ─< law_articles · case_law (fonte oficial obrigatória) · essays · news_items (classificação obrigatória)
 
-ESCRITÓRIO
-  clients ─< consultations
-  clients ─< services ─< fee_installments
-  receipts (honorário | reembolso de guia | outra)
-  expense_categories ─< expenses
-  clients ─< maternity_cases ─< maternity_contributions
-  cash_openings (saldo inicial)
 ```
 
 O detalhe de cada campo está comentado em `src/db/schema.ts`.
@@ -75,7 +67,7 @@ src/
     api/backup/        baixar e restaurar backup
   components/          menu lateral, ícones, formulários
   db/                  schema, conexão, migração, carga inicial
-  lib/                 datas, dinheiro, validação, histórico, login, configurações, backup
+  lib/                 datas, validação, histórico, login, configurações, backup
 drizzle/               migrações SQL versionadas
 tests/                 testes automáticos (Vitest) e de navegador (tests/e2e)
 ```
