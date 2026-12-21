@@ -65,7 +65,7 @@ body { @apply bg-bg text-ink antialiased; }
 }
 
 @utility badge {
-  @apply inline-flex items-center rounded-md bg-muted px-2 py-0.5 text-xs font-medium text-ink-soft;
+  @apply inline-flex whitespace-nowrap items-center rounded-md bg-muted px-2 py-0.5 text-xs font-medium text-ink-soft;
 }
 
 /* Gráficos: azul da paleta validada (claro/escuro) e rampa sequencial para intensidade */
@@ -76,15 +76,24 @@ body { @apply bg-bg text-ink antialiased; }
   --ramp-1: #b6d5f8;
   --ramp-2: #6aabf1;
   --ramp-3: #1b64be;
+  /* cor do texto sobre cada tom da rampa */
+  --ramp-ink-0: var(--color-ink);
+  --ramp-ink-1: var(--color-ink);
+  --ramp-ink-2: #ffffff;
+  --ramp-ink-3: #ffffff;
   --grid: #e6e6e3;
 }
 .dark {
   --series-1: #338ced;
   --series-2: #e76624;
   --ramp-0: #26292e;
-  --ramp-1: #1757ac;
-  --ramp-2: #338ced;
-  --ramp-3: #9dc8f7;
+  --ramp-1: #1d3a5f;
+  --ramp-2: #2b6dc2;
+  --ramp-3: #8cc0f7;
+  --ramp-ink-0: var(--color-ink);
+  --ramp-ink-1: var(--color-ink);
+  --ramp-ink-2: #ffffff;
+  --ramp-ink-3: #0d1b2c;
   --grid: #2d3238;
 }
 

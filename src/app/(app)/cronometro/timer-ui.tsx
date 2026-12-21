@@ -26,7 +26,8 @@ const hms = (sec: number) => {
 };
 
 function activityTitle(a: ActivityRow) {
-  return `${a.startTime ? a.startTime + " · " : ""}${a.disciplineName ?? a.subtopic ?? "Atividade"}${a.topicName ? " — " + a.topicName : ""}`;
+  const extra = [a.topicName, a.disciplineName ? a.subtopic : null].filter(Boolean).join(" · ");
+  return `${a.startTime ? a.startTime + " · " : ""}${a.disciplineName ?? a.subtopic ?? "Atividade"}${extra ? " — " + extra : ""}`;
 }
 
 export function TimerPanel({
