@@ -67,3 +67,33 @@ body { @apply bg-bg text-ink antialiased; }
 @utility badge {
   @apply inline-flex items-center rounded-md bg-muted px-2 py-0.5 text-xs font-medium text-ink-soft;
 }
+
+/* Gráficos: azul da paleta validada (claro/escuro) e rampa sequencial para intensidade */
+:root {
+  --series-1: #257de0;
+  --series-2: #f47230;
+  --ramp-0: #ebebe8;
+  --ramp-1: #b6d5f8;
+  --ramp-2: #6aabf1;
+  --ramp-3: #1b64be;
+  --grid: #e6e6e3;
+}
+.dark {
+  --series-1: #338ced;
+  --series-2: #e76624;
+  --ramp-0: #26292e;
+  --ramp-1: #1757ac;
+  --ramp-2: #338ced;
+  --ramp-3: #9dc8f7;
+  --grid: #2d3238;
+}
+
+@utility select {
+  @apply w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-accent/30;
+}
+@utility tab {
+  @apply rounded-md px-3 py-1.5 text-sm text-ink-soft hover:bg-muted hover:text-ink;
+}
+@utility tab-active {
+  @apply rounded-md bg-surface px-3 py-1.5 text-sm font-medium text-ink shadow-sm;
+}

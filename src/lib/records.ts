@@ -17,34 +17,35 @@ export function newId(): string {
   return randomUUID();
 }
 
-export async function createRecord<T extends Row>(
+export async function createRecord<TT extends AnyTable>(
   db: DB,
-  table: AnyTable,
+  table: TT,
   entity: string,
-  values: Omit<T, "id"> & { id?: string },
-): Promise<T> {
-  const row = { ...values, id: values.id ?? newId() } as T;
-  await db.transaction(async (tx) => {
-    await tx.insert(table).values(row);
+  values: Omit<TT["$inferInsert"], "id"> & { id?: string },
+): Promise<TT["$inferSelect"]> {
+  return db.transaction(async (tx) => {
+    const [row] = (await tx
+      .insert(table)
+      .values({ ...values, id: values.id ?? newId() } as TT["$inferInsert"])
+      .returning()) as TT["$inferSelect"][];
     await tx.insert(auditLog).values({ id: newId(), entity, entityId: row.id, action: "create", after: row });
+    return row;
   });
-  return row;
 }
 
-export async function updateRecord<T extends Row>(
+export async function updateRecord<TT extends AnyTable>(
   db: DB,
-  table: AnyTable,
+  table: TT,
   entity: string,
   id: string,
-  changes: Partial<Omit<T, "id">>,
-): Promise<T> {
+  changes: Partial<Omit<TT["$inferInsert"], "id">>,
+): Promise<TT["$inferSelect"]> {
   return db.transaction(async (tx) => {
-    const [before] = (await tx.select().from(table).where(eq(table.id, id))) as T[];
+    const [before] = (await tx.select().from(table).where(eq(table.id, id))) as Row[];
     if (!before) throw new RecordNotFoundError(entity, id);
     const patch: Record<string, unknown> = { ...changes };
     if ("updatedAt" in before) patch.updatedAt = Date.now();
-    await tx.update(table).set(patch).where(eq(table.id, id));
-    const after = { ...before, ...patch } as T;
+    const [after] = (await tx.update(table).set(patch).where(eq(table.id, id)).returning()) as TT["$inferSelect"][];
     await tx.insert(auditLog).values({ id: newId(), entity, entityId: id, action: "update", before, after });
     return after;
   });
