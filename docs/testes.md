@@ -1,0 +1,29 @@
+# Testes
+
+## Automáticos (regras e banco)
+
+```bash
+npm test
+```
+
+Rodam em bancos temporários (não tocam nos seus dados). Cobrem: datas no padrão brasileiro e fuso de Brasília, valores em R$, CPF, percentuais, carga inicial (sem duplicar e sem resultados inventados), histórico de alterações e exclusão lógica, CPF duplicado, validação do perfil, backup completo (exportar → importar → idêntico) e assinatura da sessão de login.
+
+## Navegador (ponta a ponta)
+
+Use um banco separado para não misturar com seus dados:
+
+```bash
+DATABASE_URL=file:/tmp/e2e.db npx tsx src/db/migrate.ts && DATABASE_URL=file:/tmp/e2e.db npx tsx src/db/seed.ts
+npm run build && DATABASE_URL=file:/tmp/e2e.db npx next start -p 3100
+node tests/e2e/navegador.cjs /tmp/e2e-saida 1
+# pare o servidor, suba de novo com o mesmo comando, e então:
+node tests/e2e/navegador.cjs /tmp/e2e-saida 2
+```
+
+Requer Playwright (`npm i -D playwright && npx playwright install chromium`).
+
+## Resultado da etapa 1 (21/12/2026)
+
+- Vitest: **17 de 17** aprovados.
+- Navegador, fase 1: **26 de 26** — redireciona sem login; cria a conta; mantém o que foi digitado quando há erro; Início com 12 disciplinas, 45 assuntos e 24 blocos; banca "não confirmada"; sessões e questões em zero; 26 itens no menu, todos abrindo; 404 em página inexistente; perfil recalcula horas semanais, salva e persiste; validação em português; intervalos de revisão; modo escuro; histórico; backup baixado (33 tabelas, sem senha); arquivo inválido recusado; restauração; sair/entrar; senha errada recusada; sem erros de JavaScript.
+- Navegador, fase 2 (após **reiniciar o servidor**): **6 de 6** — conta e perfil continuam salvos; no celular (iPhone 13) o menu abre pelo botão e a página não rola para os lados.

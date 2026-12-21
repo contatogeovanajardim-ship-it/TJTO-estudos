@@ -1,0 +1,22 @@
+node_modules/
+.next/
+out/
+dist/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# banco de dados local e backups (dados pessoais — não versionar)
+data/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# segredos
+.env
+.env.*
+!.env.example
+
+npm-debug.log*
+.DS_Store
