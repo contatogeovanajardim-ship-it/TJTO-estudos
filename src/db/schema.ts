@@ -103,6 +103,7 @@ export const topics = sqliteTable(
     status: text("status", { enum: TOPIC_STATUS }).notNull().default("nao_estudado"),
     mastery: text("mastery", { enum: MASTERY }),
     firstStudiedOn: text("first_studied_on"),
+    completedOn: text("completed_on"), // quando passou a "estudado" (meta de assuntos concluídos)
     priority: integer("priority").notNull().default(0),
     sortOrder: integer("sort_order").notNull().default(0),
     notes: text("notes"),

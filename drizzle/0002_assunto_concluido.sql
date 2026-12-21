@@ -1,0 +1,1 @@
+ALTER TABLE `topics` ADD `completed_on` text;

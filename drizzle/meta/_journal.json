@@ -15,6 +15,13 @@
       "when": 1797881783143,
       "tag": "0001_remove_escritorio",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1797884891096,
+      "tag": "0002_assunto_concluido",
+      "breakpoints": true
     }
   ]
 }

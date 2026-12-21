@@ -282,6 +282,161 @@ const check = (name, cond, extra = "") => { results.push(`${cond ? "PASS" : "FAI
     await page.goto(BASE + "/configuracoes", { waitUntil: "networkidle" });
     await page.click("label:has-text('Claro')"); await page.click("text=Salvar aparência"); await page.waitForSelector("text=Aparência salva.");
 
+    // ───────── Etapa 3: desempenho ─────────
+    const flat = async () => (await page.textContent("main")).replace(/\s/g, "");
+    // salvo = janela fechou, ou mostrou a confirmação (formulários que ficam abertos para o próximo registro)
+    const closed = async () => {
+      await page.waitForTimeout(300); await page.waitForLoadState("networkidle");
+      await page.waitForFunction(() => !document.querySelector("dialog[open]") || document.querySelector("dialog[open] [role=status], dialog[open] [role=alert]"));
+      const err = await page.$("dialog[open] [role=alert]");
+      if (err) throw new Error("erro ao salvar: " + (await err.textContent()));
+      if (await page.$("dialog[open]")) { await page.keyboard.press("Escape"); await page.waitForSelector("dialog[open]", { state: "detached" }); }
+      await page.waitForLoadState("networkidle");
+    };
+    // questões: soma validada, erros automáticos
+    await page.goto(BASE + "/questoes", { waitUntil: "networkidle" });
+    await page.click("main button:has-text('Registrar questões')");
+    await page.selectOption("#qf-disc", { label: "Direito Constitucional" });
+    await page.fill("#qf-board", "FGV");
+    await page.fill("#qf-total", "20"); await page.fill("#qf-correct", "12");
+    check("questões: erros calculados automaticamente (20 − 12 = 8)", (await page.inputValue("#qf-wrong")) === "8");
+    await page.fill("#qf-wrong", "9");
+    await page.click("dialog[open] button:has-text('Salvar')");
+    await page.waitForSelector("dialog[open] [role=alert]");
+    check("questões: recusa acertos + erros diferente da quantidade", (await page.textContent("dialog[open] [role=alert]")).length > 0, await page.textContent("dialog[open] [role=alert]"));
+    await page.fill("#qf-wrong", "8");
+    await page.click("dialog[open] button:has-text('Salvar')"); await closed();
+    await page.waitForSelector("main td:has-text('12/20')");
+    check("questões: registro salvo com 60% de acerto", (await page.textContent("main tr:has-text('12/20')")).includes("60%"));
+    // enviar errada ao caderno, com anexo
+    fs.writeFileSync(`${OUT}/anexo.png`, Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64"));
+    await page.click("main button[title^='Enviar errada ao caderno']");
+    await page.fill("#ef-statement", "Questão E2E sobre mandado de segurança");
+    await page.selectOption("#ef-reason", { index: 1 });
+    await page.setInputFiles("#ef-files", `${OUT}/anexo.png`);
+    await page.click("dialog[open] button:has-text('Salvar')"); await closed();
+    await page.waitForSelector("main button[title*='faltam 7']");
+    check("caderno: errada enviada, contador cai para 7 restantes", true);
+    // limite: registro com 1 errada só aceita 1 envio
+    await page.click("main button:has-text('Registrar questões')");
+    await page.selectOption("#qf-disc", { label: "Língua Portuguesa" });
+    await page.fill("#qf-total", "1"); await page.fill("#qf-correct", "0");
+    await page.click("dialog[open] button:has-text('Salvar')"); await closed();
+    await page.waitForSelector("main button[title*='faltam 1']");
+    await page.click("main button[title*='faltam 1']");
+    await page.fill("#ef-ref", "Q-E2E-2");
+    await page.click("dialog[open] button:has-text('Salvar')"); await closed();
+    await page.waitForSelector("main button[title='Todas as erradas já estão no caderno']");
+    check("caderno: não envia mais erradas do que o registro tem", await page.isDisabled("main button[title='Todas as erradas já estão no caderno'] >> nth=0"));
+    await page.screenshot({ path: `${OUT}/questoes.png`, fullPage: true });
+    await page.goto(BASE + "/caderno-de-erros", { waitUntil: "networkidle" });
+    check("caderno: 2 erros listados", (await page.locator("[data-testid=error-card]").count()) === 2);
+    await page.click("[data-testid=error-card] button:has-text('anexo')");
+    { const href = await page.getAttribute("main a[href^='/api/anexos/']", "href");
+      const r = await page.request.get(BASE + href);
+      check("caderno: anexo salvo e aberto (imagem)", r.status() === 200 && (r.headers()["content-type"] || "").startsWith("image/png")); }
+    await page.fill("input[name=q]", "mandado");
+    await page.click("main button:has-text('Aplicar')"); await page.waitForLoadState("networkidle");
+    check("caderno: pesquisa no enunciado filtra", (await page.locator("[data-testid=error-card]").count()) === 1);
+    await page.click("[data-testid=error-card] button[title^='Errei de novo']");
+    await page.waitForSelector("[data-testid=error-card]:has-text('1 reincidência'), [data-testid=error-card]:has-text('Reincidência')");
+    check("caderno: reincidência registrada", true);
+    await page.screenshot({ path: `${OUT}/caderno-de-erros.png`, fullPage: true });
+
+    // revisões automáticas ao concluir assunto
+    await page.goto(BASE + "/disciplinas", { waitUntil: "networkidle" });
+    await page.click("main a:has-text('Direito Eleitoral E2E')");
+    await page.waitForSelector("main td:has-text('Partidos políticos')");
+    await page.click("main tr:has-text('Partidos políticos') button[title='Concluir assunto']");
+    await page.waitForSelector("main [role=status]:has-text('revisões programadas')");
+    check("revisões: concluir assunto programa as revisões", true, await page.textContent("main [role=status]"));
+    await page.goto(BASE + "/revisoes?aba=proximas", { waitUntil: "networkidle" });
+    { const n = await page.locator("[data-testid=review-item]:has-text('Partidos políticos')").count();
+      check("revisões: 5 revisões automáticas (1, 7, 15, 30 e 60 dias)", n === 5, String(n)); }
+    // revisão manual para hoje → fila → concluir
+    await page.click("main button:has-text('Nova revisão')");
+    await page.selectOption("#nr-disc", { label: "Direito Constitucional" });
+    await page.fill("#nr-due", today);
+    await page.click("dialog[open] button:has-text('Criar revisão')"); await closed();
+    await page.goto(BASE + "/revisoes", { waitUntil: "networkidle" });
+    check("revisões: revisão de hoje aparece na fila do dia", (await page.locator("[data-testid=review-item]").count()) >= 1);
+    await page.screenshot({ path: `${OUT}/revisoes.png`, fullPage: true });
+    await page.click("[data-testid=review-item] button:has-text('Concluir') >> nth=0");
+    await page.click("dialog[open] button:has-text('Concluir revisão')");
+    check("revisões: exige o nível de domínio para concluir", await page.isVisible("dialog[open]"));
+    await page.check("dialog[open] input[name=mastery][value=lembro_bem]");
+    await page.click("dialog[open] button:has-text('Concluir revisão')"); await closed();
+    // reagendar a primeira próxima
+    await page.goto(BASE + "/revisoes?aba=proximas", { waitUntil: "networkidle" });
+    await page.click("[data-testid=review-item] button[title=Reagendar] >> nth=0");
+    await page.fill("dialog[open] input[type=date]", (() => { const d = new Date(today + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + 3); return d.toISOString().slice(0, 10); })());
+    await page.click("dialog[open] button:has-text('Reagendar')"); await closed();
+    await page.goto(BASE + "/revisoes?aba=historico", { waitUntil: "networkidle" });
+    { const t = await page.textContent("main");
+      check("revisões: histórico tem a concluída e a reagendada", t.includes("Concluída") && t.includes("Reagendada")); }
+
+    // metas
+    await page.goto(BASE + "/metas", { waitUntil: "networkidle" });
+    await page.click("main button:has-text('Nova meta')");
+    await page.selectOption("#gf-period", "diaria"); await page.selectOption("#gf-metric", "questoes"); await page.fill("#gf-target", "10");
+    await page.click("dialog[open] button:has-text('Salvar')"); await closed();
+    await page.waitForSelector("main :text('Cumprida')");
+    check("metas: meta de 10 questões no dia aparece cumprida (21 feitas)", true);
+    await page.click("main button:has-text('Nova meta')");
+    await page.selectOption("#gf-period", "diaria"); await page.selectOption("#gf-metric", "questoes"); await page.fill("#gf-target", "30");
+    await page.click("dialog[open] button:has-text('Salvar')");
+    await page.waitForSelector("dialog[open] [role=alert]");
+    check("metas: recusa segunda meta ativa igual", true, await page.textContent("dialog[open] [role=alert]"));
+    await page.keyboard.press("Escape");
+    await page.screenshot({ path: `${OUT}/metas.png`, fullPage: true });
+
+    // simulados: distribuição conta uma vez só
+    await page.goto(BASE + "/simulados", { waitUntil: "networkidle" });
+    await page.click("main button:has-text('Registrar simulado')");
+    await page.fill("#mf-name", "Simulado E2E 1");
+    await page.click("dialog[open] button:has-text('Adicionar disciplina')");
+    await page.click("dialog[open] button:has-text('Adicionar disciplina')");
+    await page.selectOption("dialog[open] select[name=distDiscipline] >> nth=0", { label: "Direito Constitucional" });
+    await page.fill("dialog[open] input[name=distQuestions] >> nth=0", "10"); await page.fill("dialog[open] input[name=distCorrect] >> nth=0", "7");
+    await page.selectOption("dialog[open] select[name=distDiscipline] >> nth=1", { label: "Língua Portuguesa" });
+    await page.fill("dialog[open] input[name=distQuestions] >> nth=1", "10"); await page.fill("dialog[open] input[name=distCorrect] >> nth=1", "5");
+    check("simulados: total e acertos somados da distribuição (20 / 12)", (await page.inputValue("#mf-total")) === "20" && (await page.inputValue("#mf-correct")) === "12");
+    await page.click("dialog[open] button:has-text('Salvar')"); await closed();
+    await page.waitForSelector("[data-testid=mock-row]:has-text('12/20')");
+    check("simulados: registrado com 12/20", true);
+    await page.click("[data-testid=mock-row] button[title=Editar]");
+    await page.click("dialog[open] button:has-text('Salvar')"); await closed();
+    await page.goto(BASE + "/questoes?periodo=7d", { waitUntil: "networkidle" });
+    { const b = await flat(); check("simulados: questões entram uma vez só, mesmo após editar (41)", b.includes("Questões41") || b.includes("Questõesresolvidas41"), b.match(/Questões\D{0,12}\d+/)?.[0]); }
+    await page.goto(BASE + "/simulados", { waitUntil: "networkidle" });
+    await page.click("main button:has-text('Novo modelo')");
+    await page.fill("#mf-name", "Modelo E2E");
+    await page.fill("#mf-total", "60");
+    await page.click("dialog[open] button:has-text('Salvar')"); await closed();
+    check("simulados: modelo criado", (await page.locator("[data-testid=mock-template]").count()) === 1);
+    await page.click("[data-testid=mock-template] button[title='Usar este modelo']");
+    check("simulados: usar modelo preenche o formulário", (await page.inputValue("#mf-total")) === "60");
+    await page.keyboard.press("Escape");
+    await page.screenshot({ path: `${OUT}/simulados.png`, fullPage: true });
+
+    // relatórios
+    await page.goto(BASE + "/relatorios?periodo=7d", { waitUntil: "networkidle" });
+    { const b = await flat(); check("relatório: questões do período (41) e horas (50min)", b.includes("Questões41") && b.includes("Horasestudadas50min")); }
+    await page.screenshot({ path: `${OUT}/relatorio.png`, fullPage: true });
+    { const [dl] = await Promise.all([page.waitForEvent("download"), page.click("main a:has-text('Exportar CSV')")]);
+      const csv = fs.readFileSync(await dl.path(), "utf8");
+      check("relatório: CSV baixado com o resumo", csv.includes("Relatório de estudos") && csv.includes(";"), dl.suggestedFilename()); }
+    await page.goto(BASE + `/relatorios?aba=semanal&semana=${today}`, { waitUntil: "networkidle" });
+    await page.screenshot({ path: `${OUT}/relatorio-semanal.png`, fullPage: true });
+    check("relatório semanal: tem sugestão para a próxima semana", await page.isVisible("main button:has-text('Confirmar e incluir no cronograma')"));
+    await page.click("main button:has-text('Confirmar e incluir no cronograma')");
+    await page.waitForSelector("main :text('Já incluídas no cronograma')");
+    check("relatório semanal: sugestão só entra após confirmar", true);
+    await page.reload({ waitUntil: "networkidle" });
+    check("relatório semanal: após confirmar, não sugere de novo (sem duplicar)", !(await page.isVisible("main button:has-text('Confirmar e incluir no cronograma')")) && (await page.textContent("main")).includes("Já incluídas no cronograma"));
+    await page.goto(BASE + "/", { waitUntil: "networkidle" });
+    check("dashboard: mostra as metas cadastradas", (await page.textContent("main")).includes("Ver todas as metas"));
+
     // sair e entrar
     await page.click("aside button[title=Sair]");
     await page.waitForURL(BASE + "/entrar");
@@ -304,6 +459,10 @@ const check = (name, cond, extra = "") => { results.push(`${cond ? "PASS" : "FAI
       check("após reiniciar, o tempo estudado continua (50min hoje)", b.includes("Estudadohoje50min"), b.slice(0, 0)); }
     await page.goto(BASE + "/configuracoes", { waitUntil: "networkidle" });
     check("após reiniciar, o perfil salvo continua (5 h/dia)", (await page.inputValue("#dailyHours")) === "5");
+    await page.goto(BASE + "/caderno-de-erros", { waitUntil: "networkidle" });
+    check("após reiniciar, o caderno de erros continua (2 erros)", (await page.locator("[data-testid=error-card]").count()) === 2);
+    await page.goto(BASE + "/simulados", { waitUntil: "networkidle" });
+    check("após reiniciar, o simulado continua", (await page.locator("[data-testid=mock-row]").count()) === 1);
     // celular
     const m = await browser.newContext({ ...require("playwright").devices["iPhone 13"], storageState: undefined });
     const mp = await m.newPage();
@@ -321,13 +480,14 @@ const check = (name, cond, extra = "") => { results.push(`${cond ? "PASS" : "FAI
     await mp.waitForURL(BASE + "/configuracoes");
     const overflow = await mp.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
     check("celular: configurações sem rolagem horizontal", !overflow);
-    for (const path of ["/", "/cronograma", "/cronograma?view=mes", "/cronometro", "/calendario", "/disciplinas"]) {
+    for (const path of ["/", "/cronograma", "/cronograma?view=mes", "/cronometro", "/calendario", "/disciplinas", "/questoes", "/caderno-de-erros", "/revisoes", "/revisoes?aba=proximas", "/metas", "/simulados", "/relatorios", "/relatorios?aba=semanal"]) {
       await mp.goto(BASE + path, { waitUntil: "networkidle" });
       const ov = await mp.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
       check(`celular: ${path} sem rolagem horizontal`, !ov);
     }
     await mp.goto(BASE + "/cronograma", { waitUntil: "networkidle" });
     await mp.screenshot({ path: `${OUT}/cronograma-celular.png`, fullPage: true });
+    for (const [path, f] of [["/caderno-de-erros", "caderno"], ["/simulados", "simulados"], ["/relatorios", "relatorio"]]) { await mp.goto(BASE + path, { waitUntil: "networkidle" }); await mp.screenshot({ path: `${OUT}/${f}-celular.png`, fullPage: true }); }
     await m.close();
   }
   check("sem erros de JavaScript na página", errors.length === 0, errors.join(" | "));

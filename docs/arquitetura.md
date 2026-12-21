@@ -24,6 +24,10 @@
   - Assunto do **núcleo comum** existe uma única vez (`track = "ambos"`) e conta para Técnico e Analista.
 - **Planejado ≠ realizado.** Atividades (`activities`) são planejamento. Metas só contam o que está em sessões, questões e revisões concluídas.
 - **Reprogramar não apaga.** A atividade ou revisão original fica marcada como "reprogramado"/"reagendada" e a nova aponta para ela (`rescheduled_from_id`).
+- **Erros sem duplicar:** um erro ligado a um registro de questões (`question_log_id`) ou simulado (`mock_exam_id`) só é aceito enquanto houver erradas ainda não enviadas; editar o registro não pode deixar menos erradas do que erros já ligados.
+- **Simulados:** cada simulado gera seus próprios `question_logs` (um por disciplina da distribuição). Ao editar, os antigos são excluídos logicamente e recriados, então o total nunca dobra. Esses registros só podem ser alterados pelo simulado.
+- **Revisões automáticas** só são criadas quando o assunto passa a "estudado" (ou pelo botão "Concluir assunto"), sem repetir revisões automáticas já pendentes.
+- **Sugestões do relatório semanal** só viram atividades depois da confirmação, marcadas nas observações, e não se repetem por disciplina na mesma semana.
 - **Formatos:** datas `AAAA-MM-DD` no banco e `DD/MM/AAAA` na tela; fuso de Brasília; horários em 24 h.
 - **IDs únicos** (UUID) em todos os registros.
 
@@ -65,9 +69,13 @@ src/
     (app)/             área logada: layout com menu, Início, Configurações, módulos
     entrar/            criação da conta (1º acesso) e login
     api/backup/        baixar e restaurar backup
+    api/anexos/[id]/   abrir anexo do caderno de erros (só logado)
+    api/relatorio/     exportar relatório em CSV
   components/          menu lateral, ícones, formulários
   db/                  schema, conexão, migração, carga inicial
   lib/                 datas, validação, histórico, login, configurações, backup
+  lib/study/           regras de estudo: sessões, cronograma, questões, erros,
+                       revisões, metas, simulados, relatórios
 drizzle/               migrações SQL versionadas
 tests/                 testes automáticos (Vitest) e de navegador (tests/e2e)
 ```

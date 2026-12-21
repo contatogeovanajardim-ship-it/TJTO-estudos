@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { CalendarClock, CheckCircle2, Pencil, Plus, Trash2 } from "lucide-react";
 import { useFormAction } from "@/components/use-form-action";
 import { ActionButton, Feedback, Field, Modal } from "@/components/ui";
 import { MASTERY_LABEL, PRIORITY_LABEL, TOPIC_STATUS_LABEL, TRACK_LABEL } from "@/lib/study/labels";
 import { deleteDisciplineAction, deleteTopicAction, saveDisciplineAction, saveTopicAction } from "../acoes";
+import { completeTopicAction, scheduleTopicReviewsAction } from "../acoes-desempenho";
 
 type Disc = { id: string; name: string; color: string; notes: string | null };
 
@@ -153,5 +154,26 @@ export function DeleteTopicButton({ id, name }: { id: string; name: string }) {
     >
       <Trash2 size={14} />
     </ActionButton>
+  );
+}
+
+/** Concluir o assunto (programa as revisões automáticas) ou programar as revisões de um assunto já estudado. */
+export function TopicStudyActions({ id, name, status }: { id: string; name: string; status: string }) {
+  const [msg, setMsg] = useState<string>();
+  const icon = "rounded p-1 text-ink-soft hover:bg-muted hover:text-ink";
+  const open = status === "nao_estudado" || status === "em_andamento";
+  return (
+    <>
+      {open ? (
+        <ActionButton className={icon} title="Concluir assunto" action={() => completeTopicAction(id)} confirm={`Marcar "${name}" como estudado? As revisões automáticas serão programadas a partir de hoje.`} onDone={(r) => setMsg(r?.ok)}>
+          <CheckCircle2 size={14} />
+        </ActionButton>
+      ) : (
+        <ActionButton className={icon} title="Programar revisões" action={() => scheduleTopicReviewsAction(id)} onDone={(r) => setMsg(r?.ok)}>
+          <CalendarClock size={14} />
+        </ActionButton>
+      )}
+      {msg && <span className="self-center px-1 text-xs text-ok" role="status">{msg}</span>}
+    </>
   );
 }

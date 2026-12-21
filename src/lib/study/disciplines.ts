@@ -4,6 +4,8 @@ import * as s from "@/db/schema";
 import { z } from "@/lib/zod-pt";
 import { createRecord, softDelete, updateRecord } from "@/lib/records";
 import { DomainError } from "./errors";
+import { scheduleForTopic } from "./reviews";
+import { todayISO } from "@/lib/dates";
 
 export const disciplineInput = z.object({
   name: z.string().trim().min(2, "Informe o nome da disciplina.").max(80, "Nome longo demais."),
@@ -100,14 +102,28 @@ export async function updateTopic(db: DB, id: string, input: z.input<typeof topi
   const [current] = await db.select().from(s.topics).where(eq(s.topics.id, id));
   if (!current || current.deletedAt) throw new DomainError("Assunto não encontrado.");
   await assertUniqueTopic(db, current.disciplineId, current.parentId, data.name, id);
-  return updateRecord(db, s.topics, "topics", id, {
+  const concluding = data.status === "estudado" && (current.status === "nao_estudado" || current.status === "em_andamento");
+  const row = await updateRecord(db, s.topics, "topics", id, {
     name: data.name,
     track: data.track,
     status: data.status,
     mastery: data.mastery ?? null,
     priority: data.priority,
     notes: data.notes || null,
+    ...(concluding && !current.completedOn ? { completedOn: todayISO() } : {}),
   });
+  // Assunto concluído → revisões automáticas (24 h, 7, 15, 30 dias ou os intervalos configurados)
+  if (concluding) await scheduleForTopic(db, id);
+  return row;
+}
+
+/** Marca o assunto como estudado (concluído) e programa as revisões. */
+export async function completeTopic(db: DB, id: string) {
+  const [t] = await db.select().from(s.topics).where(eq(s.topics.id, id));
+  if (!t || t.deletedAt) throw new DomainError("Assunto não encontrado.");
+  if (t.status !== "nao_estudado" && t.status !== "em_andamento") throw new DomainError("Este assunto já está concluído.");
+  await updateRecord(db, s.topics, "topics", id, { status: "estudado", completedOn: t.completedOn ?? todayISO(), firstStudiedOn: t.firstStudiedOn ?? todayISO() });
+  return scheduleForTopic(db, id);
 }
 
 export async function deleteTopic(db: DB, id: string) {

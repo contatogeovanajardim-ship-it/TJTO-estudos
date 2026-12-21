@@ -2,6 +2,8 @@ import Link from "next/link";
 import { getDb } from "@/db";
 import { getCatalog } from "@/lib/study/catalog";
 import { getDashboard, getDashboardSeries, quickLists, type Filters } from "@/lib/study/stats";
+import { goalsProgress, type Metric } from "@/lib/study/goals";
+import { METRIC_LABEL, PERIOD_LABEL } from "@/lib/study/labels";
 import { lastNDays, monthRange, type Range } from "@/lib/study/period";
 import { daysBetween, formatBR, formatMinutes, todayISO } from "@/lib/dates";
 import { Stat, StatGroup } from "@/components/stat";
@@ -28,7 +30,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     contestId: sp.concurso || null,
   };
   const db = getDb();
-  const [catalog, d, series, lists] = await Promise.all([getCatalog(db), getDashboard(db, f, period, today), getDashboardSeries(db, f, today), quickLists(db, today)]);
+  const [catalog, d, series, lists, goals] = await Promise.all([getCatalog(db), getDashboard(db, f, period, today), getDashboardSeries(db, f, today), quickLists(db, today), goalsProgress(db, today)]);
   const p = d.productivity, perf = d.performance, org = d.organization, ev = d.evolution;
   const g = p.goals;
   const noStudy = p.totalMin === 0;
@@ -76,7 +78,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       </StatGroup>
 
       <StatGroup title={`Desempenho — ${PERIODS[periodKey].toLowerCase()}`}>
-        <Stat label="Questões resolvidas" value={perf.total} detail={perf.total ? `${perf.correct} certas · ${perf.wrong} erradas` : "registro de questões chega na etapa 3"} empty={!perf.total} />
+        <Stat label="Questões resolvidas" value={perf.total} detail={perf.total ? `${perf.correct} certas · ${perf.wrong} erradas` : "nenhuma registrada"} empty={!perf.total} />
         <Stat label="Taxa de acerto" value={pct(perf.accuracy)} empty={perf.accuracy === null} />
         <Stat label="Melhor disciplina" value={perf.best ? pct(perf.best.accuracy) : "—"} detail={perf.best ? perf.best.name : `mínimo de ${perf.minQuestionsForRanking} questões por disciplina`} empty={!perf.best} />
         <Stat label="Disciplina mais fraca" value={perf.worst ? pct(perf.worst.accuracy) : "—"} detail={perf.worst ? perf.worst.name : "dados insuficientes"} empty={!perf.worst} />
@@ -134,7 +136,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           <ChartCard
             title="Taxa de acerto por semana"
             subtitle="Últimas 12 semanas · semanas sem questões ficam em branco"
-            empty={series.accuracyWeeks.every((x) => x.accuracy === null) ? "Ainda não há questões registradas. O registro chega na etapa 3." : null}
+            empty={series.accuracyWeeks.every((x) => x.accuracy === null) ? "Ainda não há questões registradas. Registre em Questões." : null}
             table={{ head: ["Semana de", "Questões", "Acerto"], rows: series.accuracyWeeks.map((x) => [formatBR(x.week), x.total, pct(x.accuracy, 1)]) }}
           >
             <LineChart data={series.accuracyWeeks.map((x) => ({ key: x.week, label: dd(x.week), value: x.accuracy, tip: `Semana de ${formatBR(x.week)}\n${x.accuracy === null ? "sem questões" : `${pct(x.accuracy, 1)} em ${x.total} questões`}` }))} unit="%" max={100} />
@@ -198,15 +200,31 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             </li>
           ))}
         </ListCard>
-        <ListCard title="Metas de horas" empty="">
-          {[["Hoje", p.todayMin, g.daily], ["Semana", p.weekMin, g.weekly], ["Mês", p.monthMin, g.monthly]].map(([l, v, goal]) => (
-            <li key={l as string}>
-              <div className="flex justify-between text-sm"><span>{l}</span><span className="tabular-nums text-ink-soft">{h(v as number)} de {hrs(goal as number)} h</span></div>
-              <ProgressBar value={Math.min(100, ((v as number) / ((goal as number) * 60 || 1)) * 100)} label={`${l}: meta de horas`} />
-            </li>
-          ))}
-        </ListCard>
-        <ListCard title="Próximas revisões" empty="Nenhuma revisão pendente. As revisões automáticas chegam na etapa 3.">
+        {goals.length ? (
+          <ListCard title="Metas" empty="">
+            {goals.slice(0, 5).map((x) => (
+              <li key={x.goal.id}>
+                <div className="flex justify-between gap-2 text-sm">
+                  <span className="min-w-0 truncate">{METRIC_LABEL[x.goal.metric as Metric]} <span className="text-xs text-ink-soft">({PERIOD_LABEL[x.goal.period as keyof typeof PERIOD_LABEL].toLowerCase()})</span></span>
+                  <span className={`shrink-0 text-xs tabular-nums ${x.state === "abaixo_do_ritmo" || x.state === "nao_cumprida" ? "text-warn" : x.state === "cumprida" ? "text-ok" : "text-ink-soft"}`}>{x.pct === null ? "sem dados" : `${Math.round(x.pct)}%`}</span>
+                </div>
+                <ProgressBar value={x.pct} label={`Meta: ${METRIC_LABEL[x.goal.metric as Metric]}`} />
+              </li>
+            ))}
+            <li><Link href="/metas" className="text-xs text-ink-soft underline">Ver todas as metas</Link></li>
+          </ListCard>
+        ) : (
+          <ListCard title="Metas de horas" empty="">
+            {[["Hoje", p.todayMin, g.daily], ["Semana", p.weekMin, g.weekly], ["Mês", p.monthMin, g.monthly]].map(([l, v, goal]) => (
+              <li key={l as string}>
+                <div className="flex justify-between text-sm"><span>{l}</span><span className="tabular-nums text-ink-soft">{h(v as number)} de {hrs(goal as number)} h</span></div>
+                <ProgressBar value={Math.min(100, ((v as number) / ((goal as number) * 60 || 1)) * 100)} label={`${l}: meta de horas`} />
+              </li>
+            ))}
+            <li><Link href="/metas" className="text-xs text-ink-soft underline">Criar metas de questões, revisões e acerto</Link></li>
+          </ListCard>
+        )}
+        <ListCard title="Próximas revisões" empty="Nenhuma revisão pendente. Ao concluir um assunto, as revisões são programadas automaticamente.">
           {lists.nextReviews.map(({ r, discipline, topic }) => (
             <li key={r.id} className="flex justify-between gap-2">
               <span className="min-w-0 truncate">{discipline ?? "—"}{topic ? ` — ${topic}` : ""}</span>
@@ -214,7 +232,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             </li>
           ))}
         </ListCard>
-        <ListCard title="Últimos erros" empty="Nenhum erro registrado ainda (caderno de erros: etapa 3).">
+        <ListCard title="Últimos erros" empty="Nenhum erro registrado ainda.">
           {lists.lastErrors.map(({ e, discipline, topic }) => (
             <li key={e.id} className="flex justify-between gap-2">
               <span className="min-w-0 truncate">{discipline ?? "—"}{topic ? ` — ${topic}` : ""}</span>

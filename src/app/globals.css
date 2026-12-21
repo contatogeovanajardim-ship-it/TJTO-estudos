@@ -106,3 +106,11 @@ body { @apply bg-bg text-ink antialiased; }
 @utility tab-active {
   @apply rounded-md bg-surface px-3 py-1.5 text-sm font-medium text-ink shadow-sm;
 }
+
+/* Impressão / salvar em PDF: some o menu e os controles */
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff !important; color: #000 !important; }
+  main { padding: 0 !important; }
+  .card { break-inside: avoid; box-shadow: none !important; border-color: #ccc !important; }
+}

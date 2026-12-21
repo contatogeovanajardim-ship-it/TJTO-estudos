@@ -6,7 +6,7 @@ import { getDiscipline, topicsWithStats } from "@/lib/study/disciplines";
 import { formatBR, formatMinutes } from "@/lib/dates";
 import { MASTERY_LABEL, PRIORITY_LABEL, TOPIC_STATUS_LABEL, TRACK_LABEL } from "@/lib/study/labels";
 import { ProgressBar } from "@/components/ui";
-import { DeleteDisciplineButton, DeleteTopicButton, DisciplineButton, TopicButton } from "../forms";
+import { DeleteDisciplineButton, DeleteTopicButton, DisciplineButton, TopicButton, TopicStudyActions } from "../forms";
 
 const STATUS_STYLE: Record<string, string> = {
   nao_estudado: "bg-muted text-ink-soft",
@@ -49,7 +49,8 @@ export default async function DisciplinaPage({ params }: { params: Promise<{ id:
       <td className="py-2 pr-3 tabular-nums">{t.reviewsDone}{t.lastReview ? <span className="text-ink-soft"> · {formatBR(t.lastReview)}</span> : ""}</td>
       <td className="py-2 pr-3 tabular-nums">{t.questions ? `${t.questions} · ${t.accuracy?.toLocaleString("pt-BR")}%` : "—"}</td>
       <td className="py-2">
-        <div className="flex justify-end gap-0.5">
+        <div className="flex flex-wrap justify-end gap-0.5">
+          <TopicStudyActions id={t.id} name={t.name} status={t.status} />
           {!sub && <TopicButton disciplineId={id} parentId={t.id} compact />}
           <TopicButton t={t} disciplineId={id} compact />
           <DeleteTopicButton id={t.id} name={t.name} />

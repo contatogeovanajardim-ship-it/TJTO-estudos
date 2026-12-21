@@ -54,7 +54,7 @@ export default async function ConfiguracoesPage() {
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="card">
           <h2 className="mb-1 font-semibold">Intervalos de revisão</h2>
-          <p className="mb-4 text-sm text-ink-soft">Usados para programar revisões automaticamente (etapa 3).</p>
+          <p className="mb-4 text-sm text-ink-soft">Usados para programar as revisões automáticas quando um assunto é concluído.</p>
           <IntervalsForm days={intervals.map((i) => i.days)} />
         </section>
         <section className="card">
